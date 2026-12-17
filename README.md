@@ -1,4 +1,4 @@
-# pyscratch-engine
+# PyScratch
 
 **PyScratch** is a simplification of Pygame inspired by Scratch, designed to ease the transition from visual block-based programming to writing Python code.
 
@@ -363,3 +363,118 @@ When `Game(use_delta=True)` is used, `game.delta_time` stores the time elapsed s
 
 ### Internal Attributes (`__`)
 Attributes prefixed with a double underscore (such as `__fps`, `__gravity`, `__costumes`, and `__collision`) are name-mangled by Python to protect internal framework state. Always use the provided public methods and properties to interact with them.
+
+### Import / SDL Initialization Error
+If you get an error like the following (observed on mobile environments such as Pydroid 3; desktop/WinPython behavior has not been verified yet):
+
+```text
+pygame.error: Application didn't initialize properly, did you include SDL_main.h in the file containing your main() function?
+```
+You can work around this by explicitly writing import pygame before importing pyscratch or creating Game().
+synchronously over multiple frames. If `once=True`, the script is removed after completing once.
+- `wait(seconds)`: Generator helper to pause a generator script for a given number of seconds. Use with `yield from obj.wait(seconds)`.
+
+**Motion & Position:**
+- `go_to(x, y)`: Moves the object directly to `(x, y)` and updates its hitbox.
+- `move_steps(steps)`: Moves the object forward in the direction of its current `angle`.
+- `set_angle_to(angle)`: Sets the object's angle in degrees.
+- `change_angle_by(x)`: Adds `x` degrees to the object's current angle.
+- `point_towards(x, y)`: Rotates the object to face the point `(x, y)`.
+
+**Appearance & Costumes:**
+- `show()`: Makes the object visible.
+- `hide()`: Hides the object.
+- `next_costume()`: Switches to the next costume in the list, looping back to the first.
+- `set_costume_to(costume)`: Switches to a specific costume by index (`int`, `-1` for the last) or by image path (`str`).
+
+**Local Variables & Lists:**
+- `set_var(var, value)`: Creates or updates a local variable on the object.
+- `change_var_by(var, value)`: Adds `value` to an existing local variable.
+- `get_var(var)`: Returns the value of a local variable.
+- `create_list(list_name)`: Creates a new empty local list on the object.
+- `add_to_list(list_name, data)`: Appends `data` to the local list.
+- `remove_from_list(list_name, value)`: Removes `value` from the local list.
+- `get_list(list_name)`: Returns the local list.
+- `delete_list(list_name)`: Deletes the local list.
+
+**Collisions & Physics:**
+- `update_hitbox()`: Recalculates the object's `pygame.Rect` hitbox based on its current position and sprite/custom dimensions.
+- `is_colliding_with(other)`: Returns `True` if this object's hitbox overlaps with another `Object`'s hitbox.
+- `is_colliding_in_point(x, y)`: Returns `True` if the point `(x, y)` is inside this object's hitbox.
+- `get_collision()`: Returns the internal `pygame.Rect` hitbox.
+- `is_on_floor()`: Returns `True` if the object is currently resting on top of another collidable, non-UI object.
+- `update_physics(game, gravity, limit)`: Internal method called by `Game.loop()` to apply gravity, friction, velocity, and collision resolution.
+- `check_collision(objects, axis)`: Internal method used to resolve horizontal or vertical AABB collisions.
+
+---
+
+### `class Fonts`
+Helper class to load and store fonts as class attributes for use with `Text` objects.
+
+#### Methods
+- `add_font(name, font_name=None, size=50)`: Loads a font and attaches it as `Fonts.<name>`.
+  - `name`: Attribute name to store the font under (e.g., `"title"` -> `Fonts.title`).
+  - `font_name`: Path to a font file (`.ttf`, `.otf`, `.ttc`, `.woff`), a system font name (`str`), or `None` for Pygame's default font.
+  - `size`: Font size in pixels (default: `50`).
+
+---
+
+### `class Text`
+Creates and renders text on the game window.
+
+#### Constructor
+```python
+Text(
+    game,
+    text,
+    font,
+    x,
+    y,
+    visible=True,
+    antialiasing=True,
+    color=(255, 255, 255),
+    background=None
+)
+```
+- `game`: The `Game` instance this text belongs to.
+- `text`: The string to display.
+- `font`: A font object created via `Fonts.add_font()`.
+- `x`, `y`: Top-left screen coordinates where the text will be drawn.
+- `visible`: Initial visibility state.
+- `antialiasing`: Enables smooth edges on rendered text.
+- `color`: RGB tuple for the text color (values `0`–`255`).
+- `background`: Optional RGB tuple for the text background color.
+
+#### Methods
+- `go_to(x, y)`: Moves the text to `(x, y)`. Coordinates must be integers.
+- `set_text_to(text)`: Updates the displayed text (converts input to `str` and re-renders only when changed).
+- `set_color_to(color)`: Updates the RGB color tuple (`0`–`255` integers).
+- `show()`: Makes the text visible.
+- `hide()`: Hides the text.
+- `draw(surface)`: Renders the text onto the given Pygame surface (called automatically by `Game.loop()`).
+
+---
+
+## Notes
+
+### Coordinates
+PyScratch uses Pygame's standard 2D coordinate system:
+- The origin `(0, 0)` is at the **top-left** corner of the window.
+- `x` increases to the **right**.
+- `y` increases **downward**.
+- For `Object` instances, `(x, y)` represents the **center** of the sprite/hitbox.
+- For `Text` instances, `(x, y)` represents the **top-left** corner of the rendered text surface.
+
+### Delta Time
+When `Game(use_delta=True)` is used, `game.delta_time` stores the time elapsed since the last frame **in seconds** (`elapsed_ms / 1000`). Multiplying movement, gravity, and physics values by `delta_time` ensures consistent behavior across different frame rates. If `use_delta=False`, `delta_time` is fixed at `1`.
+
+### Internal Attributes (`__`)
+Attributes prefixed with a double underscore (such as `__fps`, `__gravity`, `__costumes`, and `__collision`) are name-mangled by Python to protect internal framework state. Always use the provided public methods and properties to interact with them.
+
+### Import / SDL Initialization Error
+If you get an error like the following (observed on mobile environments such as Pydroid 3; desktop/WinPython behavior has not been verified yet):
+
+```text
+pygame.error: Application didn't initialize properly, did you include SDL_main.h in the file containing your main() function?
+```
+You can work around this by explicitly writing import pygame before importing pyscratch or creating Game().
